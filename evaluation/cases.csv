@@ -1,0 +1,22 @@
+category,question,expected_source
+Factual,What are the library opening hours?,FAQ-01
+Factual,Where is the admissions office located?,FAQ-05
+Factual,What is the overdue fine for a library book?,FAQ-03
+Factual,How can I reserve an indoor badminton court?,FAQ-19
+Factual,Where can I download my exam hall ticket?,FAQ-20
+Paraphrase,How long can I keep borrowed books as an undergrad?,FAQ-02
+Paraphrase,I forgot my portal password. What should I do?,FAQ-07
+Paraphrase,What time can I catch the shuttle at Central Station on a weekday?,FAQ-08
+Paraphrase,Where do I pick up my campus identification card?,FAQ-10
+Paraphrase,My hostel tap is broken. Where should I report it?,FAQ-14
+Unsupported,What is the annual tuition fee?,
+Unsupported,Who won the 2018 FIFA World Cup?,
+Unsupported,Does the library lend laptops to students?,
+Unsupported,How much does a shuttle pass cost?,
+Unsupported,What is the Wi-Fi speed in the main computer lab?,
+Paraphrase,When is the latest I can get back into the hostel at night?,FAQ-13
+Paraphrase,What time does the medical centre close on weekdays?,FAQ-12
+Paraphrase,What do I need to bring to verify my undergraduate admission?,FAQ-04
+Unsupported,What time does the placement office close?,
+Unsupported,Does collecting a student ID card cost money?,
+Unsupported,When does the campus shuttle run on Sunday?,
