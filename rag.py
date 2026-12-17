@@ -69,7 +69,8 @@ def mentioned_days(text: str) -> set[str]:
         days.update(WEEKDAYS)
     if re.search(r"\bweekends?\b", text):
         days.update(DAYS[5:])
-    for start, end in re.findall(rf"\b({DAY_PATTERN})\s*(?:through|to|[–-])\s*({DAY_PATTERN})\b", text):
+    day_range = rf"\b({DAY_PATTERN})s?\s*(?:through|thru|to|[–—-])\s*({DAY_PATTERN})s?\b"
+    for start, end in re.findall(day_range, text):
         index = DAYS.index(start)
         while DAYS[index] != end:
             days.add(DAYS[index])
