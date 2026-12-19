@@ -83,7 +83,8 @@ def load_records(path: Path = DATASET_PATH) -> list[Record]:
     if path.suffix.lower() == ".csv":
         frame = pd.read_csv(path, dtype="string", keep_default_na=False)
     elif path.suffix.lower() == ".json":
-        frame = pd.read_json(path)
+        # Preserve numeric-looking text such as room numbers and access codes.
+        frame = pd.read_json(path, dtype=False, convert_dates=False)
     else:
         raise ValueError("The dataset must be a .csv or .json file.")
 
