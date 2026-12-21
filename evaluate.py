@@ -17,10 +17,29 @@ def markdown_row(cells: list[str]) -> str:
 def main() -> None:
     records = load_records()
     record_by_id = {record.id: record for record in records}
+    with (EVALUATION_DIR / "cases.csv").open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        required = {"category", "question", "expected_source"}
+        missing = required.difference(reader.fieldnames or [])
+        if missing:
+            raise ValueError(f"cases.csv missing columns: {', '.join(sorted(missing))}")
+        cases = []
+        for row in reader:
+            location = f"cases.csv line {reader.line_num}"
+            if None in row or any(row[key] is None for key in required):
+                raise ValueError(f"{location}: inconsistent field count")
+            case = {key: row[key].strip() for key in required}
+            if not case["category"] or not case["question"]:
+                raise ValueError(f"{location}: category and question are required")
+            source = case["expected_source"]
+            if source and source not in record_by_id:
+                raise ValueError(f"{location}: unknown FAQ source {source!r}")
+            cases.append(case)
+    if not cases:
+        raise ValueError("cases.csv contains no evaluation cases")
+
     retriever = Retriever(records)
     model = LocalLLM()
-    with (EVALUATION_DIR / "cases.csv").open(encoding="utf-8", newline="") as handle:
-        cases = list(csv.DictReader(handle))
     rows = []
     hit_count = supported_count = passed_count = refused_count = unsupported_count = 0
 
