@@ -17,10 +17,15 @@ def markdown_row(cells: list[str]) -> str:
 def main() -> None:
     records = load_records()
     record_by_id = {record.id: record for record in records}
-    with (EVALUATION_DIR / "cases.csv").open(encoding="utf-8", newline="") as handle:
+    with (EVALUATION_DIR / "cases.csv").open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         required = {"category", "question", "expected_source"}
-        missing = required.difference(reader.fieldnames or [])
+        # DictReader silently keeps only the last value for duplicate headers.
+        headers = [name.strip() for name in (reader.fieldnames or [])]
+        if len(headers) != len(set(headers)):
+            raise ValueError("cases.csv contains duplicate column names")
+        reader.fieldnames = headers
+        missing = required.difference(headers)
         if missing:
             raise ValueError(f"cases.csv missing columns: {', '.join(sorted(missing))}")
         cases = []
