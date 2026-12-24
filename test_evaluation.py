@@ -54,3 +54,30 @@ class EvaluationTests(unittest.TestCase):
         self.assertIn("answerable questions: **1/1**", report)
         self.assertIn("unsupported questions: **1/1**", report)
         self.assertIn("Block A | Block A | FAQ-01 | FAQ-02 | FAQ-01, FAQ-02 | No |", report)
+
+    def test_spreadsheet_export_preserves_quoted_question_and_citation(self):
+        (self.root / "cases.csv").write_text(
+            ' expected_source , question , category \n'
+            ' FAQ-01 ,"On campus, where is reception?", Lookup \n',
+            encoding="utf-8-sig",
+        )
+        search = self.retriever.return_value.search
+        search.return_value = (Match(self.records[0], 0.95, 4.0),)
+        self.model.return_value.return_value = "FAQ-01"
+        evaluate.main()
+        search.assert_called_once_with("On campus, where is reception?")
+        self.assertIn("grounded responses or refusals: **1/1**", self.report.read_text(encoding="utf-8"))
+
+    def test_duplicate_source_header_cannot_turn_lookup_into_refusal(self):
+        for duplicate in ("expected_source", " expected_source "):
+            with self.subTest(duplicate=duplicate):
+                (self.root / "cases.csv").write_text(
+                    f"category,question,expected_source,{duplicate}\n"
+                    "Lookup,Where is reception?,FAQ-01,\n",
+                    encoding="utf-8",
+                )
+                with self.assertRaisesRegex(ValueError, "duplicate column"):
+                    evaluate.main()
+                self.retriever.assert_not_called()
+                self.model.assert_not_called()
+                self.assertFalse(self.report.exists())
