@@ -33,7 +33,29 @@ This is single-record QA. Conversation history is visible in the UI, and each qu
 
 To try your own dataset, point the `RAG_DATASET_PATH` environment variable at a UTF-8 CSV or JSON file containing `id`, `topic`, `question`, and `answer`. Use unique IDs such as `FAQ-01`. For offline use after download, local model directories can be configured with `RAG_EMBEDDING_MODEL`, `RAG_RELEVANCE_MODEL`, and `RAG_GENERATION_MODEL`.
 
+## Offline tests
+
+With NumPy and pandas installed, run this from the repository root:
+
+```bash
+python -m unittest discover -b
+```
+
+These tests check FAQ imports, schedule matching, citation selection and report scoring without downloading model weights. The `-b` flag hides output from passing tests, including a deliberately incorrect citation used to check the scoring logic.
+
 ## Evaluation
+
+The full evaluation runs the actual models and overwrites `evaluation/test_report.md`. To add cases, edit [cases.csv](evaluation/cases.csv). For example:
+
+```csv
+category,question,expected_source
+Factual,What are the library opening hours?,FAQ-01
+Unsupported,What is the annual tuition fee?,
+```
+
+Keep the trailing comma when you expect a refusal. An empty source field means the chatbot should decline to answer. A missing field stops the run before model loading.
+
+A retrieval hit means the expected FAQ appeared among the top four results. A correct answer also requires the exact answer text and the correct citation. If retrieval succeeds but the answer fails, compare the expected and actual source IDs in the report.
 
 Run `python evaluate.py` to reproduce the [test report](evaluation/test_report.md) against the bundled FAQ dataset. Cases cover factual lookup, paraphrased lookup, unrelated questions, and unsupported questions about topics present in the dataset.
 
