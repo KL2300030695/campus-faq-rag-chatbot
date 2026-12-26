@@ -1,5 +1,6 @@
 """Run the actual RAG pipeline and write an auditable Markdown test report."""
 
+import argparse
 import csv
 from pathlib import Path
 
@@ -14,7 +15,7 @@ def markdown_row(cells: list[str]) -> str:
     return "| " + " | ".join(clean) + " |"
 
 
-def main() -> None:
+def main(*, validate_only: bool = False) -> None:
     records = load_records()
     record_by_id = {record.id: record for record in records}
     with (EVALUATION_DIR / "cases.csv").open(encoding="utf-8-sig", newline="") as handle:
@@ -42,6 +43,12 @@ def main() -> None:
             cases.append(case)
     if not cases:
         raise ValueError("cases.csv contains no evaluation cases")
+
+    if validate_only:
+        supported = sum(bool(case["expected_source"]) for case in cases)
+        print(f"Validated {len(records)} FAQ records and {len(cases)} cases "
+              f"({supported} answerable, {len(cases) - supported} expected refusals).")
+        return
 
     retriever = Retriever(records)
     model = LocalLLM()
@@ -88,4 +95,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--validate-only", action="store_true",
+        help="Check FAQ data and evaluation cases without loading models or writing a report.",
+    )
+    main(validate_only=parser.parse_args().validate_only)
